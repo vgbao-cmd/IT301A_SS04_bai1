@@ -1,0 +1,91 @@
+"""Chương trình menu dòng lệnh thẻ thành viên Highlands Coffee. Chạy: python main.py"""
+from tich_diem import make_bills, money, total_points, count_big, largest, add_bill, tier
+
+
+def show_menu():
+    """Có sẵn. In menu chính."""
+    print("===== HIGHLANDS COFFEE - THẺ THÀNH VIÊN =====")
+    print("1. Xem lịch sử và điểm")
+    print("2. Thêm hóa đơn")
+    print("3. Đếm hóa đơn lớn")
+    print("4. Hóa đơn lớn nhất")
+    print("5. Thoát")
+
+
+def show_history(bills):
+    """Chức năng 1: mỗi hóa đơn một dòng có số thứ tự, rồi "Điểm: <p> - Hạng: <hạng>"; rỗng in "Chưa có hóa đơn nào."."""
+    if not bills:
+        print("Chưa có hóa đơn nào.")
+        return
+
+    points = total_points(bills)
+    for index, amount in enumerate(bills, start=1):
+        print(f"{index}. {money(amount)}")
+    print(f"Điểm: {points} - Hạng: {tier(points)}")
+
+
+def add_menu(bills):
+    amount_text = input("Số tiền hóa đơn (đồng): ")
+    amount = add_bill(bills, amount_text)
+    try:
+        points = total_points(bills)
+    except RecursionError:
+        # Nếu không tính được điểm theo yêu cầu, hoàn tác lần thêm này.
+        bills.pop()
+        raise
+    print(f"Đã thêm hóa đơn {money(amount)}. Điểm mới: {points}.")
+
+
+def count_menu(bills):
+    """Chức năng 3: hỏi ngưỡng (số nguyên dương), in "Có <k> hóa đơn từ <ngưỡng> trở lên."."""
+    threshold_text = input("Ngưỡng (đồng): ").strip()
+    message = "Ngưỡng phải là số nguyên dương"
+    if not threshold_text.isdecimal():
+        raise ValueError(message)
+    try:
+        threshold = int(threshold_text)
+    except ValueError:
+        raise ValueError(message) from None
+    if threshold == 0:
+        raise ValueError(message)
+
+    count = count_big(bills, threshold)
+    print(f"Có {count} hóa đơn từ {money(threshold)} trở lên.")
+
+
+def main():
+    """Vòng lặp menu: đọc lựa chọn 1-5; lựa chọn sai in thông báo và hỏi lại."""
+    bills = make_bills()  # Dùng cùng một lịch sử trong mọi lượt menu.
+    first_menu = True
+    while True:
+        if not first_menu:
+            print()
+        show_menu()
+        first_menu = False
+        choice = input("Chọn chức năng (1-5): ").strip()
+        try:
+            if choice == "1":
+                show_history(bills)
+            elif choice == "2":
+                add_menu(bills)
+            elif choice == "3":
+                count_menu(bills)
+            elif choice == "4":
+                amount = largest(bills)
+                if amount is None:
+                    print("Chưa có hóa đơn nào.")
+                else:
+                    print(f"Hóa đơn lớn nhất: {money(amount)}")
+            elif choice == "5":
+                print("Cảm ơn quý khách. Hẹn gặp lại!")
+                break
+            else:
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
+        except ValueError as error:
+            print(f"Lỗi: {error}")
+        except RecursionError:
+            print("Lỗi: Lịch sử quá dài để tính bằng đệ quy.")
+
+
+if __name__ == "__main__":
+    main()
